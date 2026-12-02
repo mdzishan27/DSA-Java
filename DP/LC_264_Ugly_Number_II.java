@@ -58,3 +58,81 @@ class Solution {
         
     }
 }
+
+
+/*
+Problem: Ugly Number II (LeetCode 264)
+Difficulty: Medium
+
+Intuition:
+- An ugly number is a positive number whose prime factors are only 2, 3, and 5.
+- We need to find the nth ugly number in increasing order.
+- Instead of checking every number, we generate ugly numbers using multiplication by 2, 3, and 5.
+
+Approach: Dynamic Programming (Three Pointers)
+1. Create a dp array of size n + 1 to store ugly numbers in increasing order.
+2. Initialize dp[1] = 1 because 1 is the first ugly number.
+3. Initialize three pointers i2, i3, and i5 to 1 because all three start from the first ugly number.
+4. In every iteration, calculate three possible candidates by multiplying the values at these pointers by 2, 3, and 5.
+5. Find the minimum among these three candidates because the next ugly number must be the smallest available number.
+6. Store this minimum in dp[i] because it is the next ugly number in increasing order.
+7. Move the i2 pointer forward if the minimum came from multiplication by 2.
+8. Similarly, move i3 and i5 forward if their candidates match the minimum.
+9. Use separate if conditions because multiple candidates can produce the same ugly number, and all matching pointers must be updated to avoid duplicates.
+10. Repeat until we generate n ugly numbers and return dp[n].
+
+Why Three Pointers?
+- Each pointer tracks the position of an already generated ugly number that can be multiplied by 2, 3, or 5.
+- They help generate the next possible ugly numbers without checking every integer.
+- Updating all matching pointers avoids duplicate ugly numbers.
+
+Key Idea:
+- Generate ugly numbers in increasing order using multiplication by 2, 3, and 5.
+- Always choose the smallest available candidate.
+- Move every pointer that produces the selected number to avoid duplicates.
+
+Time Complexity: O(n)
+- We generate each ugly number in one iteration.
+- Each iteration performs constant-time operations.
+
+Space Complexity: O(n)
+- The dp array stores the first n ugly numbers.
+*/
+
+class Solution {
+
+    public int nthUglyNumber(int n) {
+        
+        int[] dp = new int[n+1];
+
+        int i2;
+        int i3; 
+        int i5;
+
+        i2 = i3 = i5 = 1;
+
+        dp[1] = 1;
+
+        for(int i=2; i<=n; i++){
+            int i2UglyNum = dp[i2]*2;
+
+            int i3UglyNum = dp[i3]*3;
+
+            int i5UglyNum = dp[i5]*5;
+
+            int minUglyNum = Math.min(i2UglyNum,Math.min(i3UglyNum,i5UglyNum));
+
+            dp[i] = minUglyNum;
+
+            if(minUglyNum == i2UglyNum) i2++;
+
+            if(minUglyNum == i3UglyNum) i3++;
+
+            if(minUglyNum == i5UglyNum) i5++;
+
+        }
+   
+      
+        return dp[n];
+    }
+}
