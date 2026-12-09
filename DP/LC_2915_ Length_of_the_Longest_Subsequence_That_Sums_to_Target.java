@@ -62,3 +62,116 @@ class Solution {
         return length(0,0,nums,target);
     }
 }
+
+
+/*
+Problem: 2915. Length of the Longest Subsequence That Sums to Target
+Difficulty: Medium
+Approach: Recursion + Memoization (Top-Down DP)
+
+Intuition:
+We need to find the maximum length of a subsequence whose sum is equal to the target.
+For every element, we have two choices: either pick it or skip it.
+We use memoization to avoid recalculating the same states.
+
+Approach: memoization with tracking sum(still TLE)
+1. Start from index 0 with sum = 0.
+2. Base Case:
+   - If all elements are processed (i == nums.size()):
+     - Return 0 if sum == target.
+     - Otherwise, return -1 to indicate an invalid path.
+3. Check DP:
+   - If dp[i][sum] is not -1, return the previously calculated result.
+4. Skip:
+   - Move to the next index without picking the current element.
+   - The sum remains unchanged.
+5. Pick:
+   - If sum + nums.get(i) exceeds the target, skip the pick operation.
+   - Otherwise, include the current element and recursively check the next index.
+   - If the recursive result is valid (not -1), add 1 to its length.
+6. Store the result:
+   - Store the maximum of pick and skip in dp[i][sum].
+7. Return the maximum length using Math.max(pick, skip).
+
+Why Memoization?
+The same (i, sum) state can be reached through different recursive paths.
+Memoization stores the result and avoids repeated calculations.
+
+DP State:
+dp[i][sum] represents the maximum additional length possible
+starting from index i with the current sum.
+
+DP Dimensions:
+i -> 0 to n-1
+sum -> 0 to target
+
+Why this approach?
+Each element has two choices: pick or skip.
+Memoization ensures each state is calculated only once.
+
+Key Idea:
+- Return -1 for an invalid subsequence.
+- Return 0 when the target is achieved.
+- Add 1 whenever an element is picked.
+- Use Math.max() to choose the longest valid subsequence.
+
+Time Complexity: O(n * target)
+- There are n * (target + 1) possible states.
+- Each state is calculated only once.
+
+Space Complexity: O(n * target) + O(n)
+- O(n * target) for the DP array.
+- O(n) for the recursive call stack.
+
+Dry Run:
+nums = [1, 2, 3, 4, 5], target = 7
+
+One valid subsequence: [1, 2, 4]
+Sum = 1 + 2 + 4 = 7
+Length = 3
+
+Other valid subsequences:
+[2, 5] -> length 2
+[3, 4] -> length 2
+
+The maximum length is 3.
+
+Output: 3
+
+Note:
+The pruning condition (sum + nums.get(i) > target) is valid
+because the problem contains positive integers.
+*/
+
+class Solution {
+    private int length(int i,int sum,List<Integer> nums,int target,int[][] dp){
+        if(i == nums.size()){
+            if(sum == target) return 0;
+            else return -1;
+        }
+         
+        if(dp[i][sum] != -1) return dp[i][sum];
+
+        int skip = length(i+1,sum,nums,target,dp);
+        if(sum + nums.get(i) > target) return dp[i][sum] = skip;
+        int pick = length(i+1,sum + nums.get(i),nums,target,dp);
+
+        if(pick != -1) pick += 1;
+
+        return dp[i][sum] = Math.max(pick,skip);
+    }
+
+
+    public int lengthOfLongestSubsequence(List<Integer> nums, int target) {
+        //i -> 0 to n-1 | sum -> 0 to target
+        int[][] dp = new int[nums.size()][target+1];
+        for(int i=0; i<dp.length; i++){
+            for(int j=0; j<dp[0].length; j++){
+                dp[i][j] = -1;
+            }
+        }
+
+        return length(0,0,nums,target,dp);
+    }
+}
+
