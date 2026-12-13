@@ -85,3 +85,83 @@ class Solution {
         return nums[0] + find(1,nums[0] % 2,nums,x);
     }
 }
+
+
+/*
+Problem: 2786. Visit Array Positions to Maximize Score
+Difficulty: Medium
+
+Intuition:
+At every index, we have two choices: either pick the current element or skip it.
+The score depends on the parity of the previously selected element.
+We use memoization to avoid solving the same index and parity state repeatedly.
+
+Approach:
+1. The first element (nums[0]) is compulsory, so add it directly to the score.
+   Start recursion from index 1 with the parity of nums[0].
+
+2. Define dp[i][parity] as the maximum score we can obtain from index i onwards,
+   when the previously selected element has the given parity.
+
+3. Base Case:
+   If i == nums.length, return 0 because there are no more elements to process.
+
+4. Memoization:
+   If dp[i][parity] != -1, return the previously calculated result.
+
+5. Skip:
+   Ignore the current element and move to the next index.
+   The previous parity remains unchanged.
+
+6. Pick:
+   - Initially, take the current element's value.
+   - If its parity differs from the previous parity, subtract x as a penalty.
+   - Move to the next index and update the parity to nums[i] % 2.
+
+7. Compare both choices and store the maximum:
+   dp[i][parity] = max(pick, skip).
+
+Why Memoization?
+The same index and previous parity combinations can occur through different
+pick/skip paths. Memoization stores their answers and avoids repeated calculations.
+
+Key Idea:
+The state depends only on the current index and the parity of the previously
+selected element. Since parity has only two possible values (0 and 1),
+we need only two DP states for each index.
+
+Time Complexity: O(n)
+There are n * 2 possible states, and each state is calculated only once.
+
+Space Complexity: O(n)
+O(n * 2) for the DP array and O(n) for the recursion stack.
+*/
+
+class Solution {
+    public long find(int i, int parity, int[] nums, int x,long[][] dp) {
+        if(i == nums.length) return 0;
+
+        if(dp[i][parity] != -1) return dp[i][parity];
+         
+        long skip = find(i+1,parity,nums,x,dp);
+
+        long value = nums[i];
+        if(nums[i] % 2 != parity) value -= x;
+
+        long pick = value + find(i+1,nums[i] % 2,nums,x,dp);
+        
+        return dp[i][parity] = Math.max(pick,skip);
+    }
+
+    public long maxScore(int[] nums, int x) {
+        //i => 1 to n-1 | parity -> 0 or 1
+        long[][] dp = new long[nums.length][2];
+        for(int i=0; i<dp.length; i++){
+            for(int j=0; j<dp[0].length; j++){
+                dp[i][j] = -1;
+            }
+        }
+
+        return nums[0] + find(1,nums[0] % 2,nums,x,dp);
+    }
+}
