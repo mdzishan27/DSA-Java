@@ -175,3 +175,117 @@ class Solution {
     }
 }
 
+
+
+/*
+Problem: 2915. Length of the Longest Subsequence That Sums to Target
+Difficulty: Medium
+
+Intuition:
+We need to find the maximum length of a subsequence whose sum is equal
+to the given target.
+
+For every element, we have two choices:
+1. Skip the current element.
+2. Pick the current element and reduce the remaining target by its value.
+
+Unlike our previous approach, where we maintained the current sum and
+compared it with the target, here we directly maintain the remaining
+target. This makes it easier to know how much sum is still needed.
+
+Approach:
+1. Start recursion from index 0 with the given target.
+
+2. Base Cases:
+   - If target == 0, return 0 because we have achieved the required sum
+     and no more elements are needed.
+   - If i == nums.size() but target is still not 0, return -1 because
+     no valid subsequence exists.
+
+3. Memoization:
+   Define dp[i][target] as the maximum length of a subsequence that can
+   be formed from index i onwards to achieve the remaining target.
+
+   If dp[i][target] != -2, return the previously calculated result.
+
+4. Skip:
+   Ignore the current element and move to the next index.
+   The remaining target stays unchanged.
+
+5. Pick:
+   - Pick the current element only if nums.get(i) <= target.
+   - Subtract its value from the remaining target.
+   - Move to the next index because each array element can be used only once.
+   - If the recursive result is valid (not -1), add 1 to count
+     the current picked element.
+
+6. Compare both choices and store the maximum:
+   dp[i][target] = max(pick, skip).
+
+Why Use Remaining Target Instead of Current Sum?
+In our earlier approach, we maintained the current sum and checked
+whether it reached the target.
+
+Here, we directly subtract each picked element from the target.
+This tells us how much sum is still required.
+
+For example:
+   target = 7
+   Pick 2 -> remaining target = 5
+   Pick 3 -> remaining target = 2
+   Pick 2 -> remaining target = 0
+
+Why Use -1 and -2?
+- -1 means no valid subsequence can achieve the remaining target.
+- -2 means the DP state has not been calculated yet.
+- 0 or a positive value represents a valid maximum subsequence length.
+
+Key Idea:
+The DP state depends on the current index and the remaining target.
+We explore pick and skip choices and maximize the number of picked elements.
+
+Time Complexity: O(n * target)
+There are n * (target + 1) possible states, and each state is calculated
+only once.
+
+Space Complexity: O(n * target) for the DP array and O(n) for the
+recursion stack.
+*/
+
+class Solution {
+    private int length(int i,List<Integer> nums,int target,int[][] dp){
+        if(target == 0) return 0;
+        if(i == nums.size()) return -1;
+         
+        if(dp[i][target] != -2) return dp[i][target];
+
+        int skip = length(i+1,nums,target,dp);
+
+        int pick = -1;
+
+        if(target - nums.get(i) >= 0){
+            pick = length(i + 1, nums, target - nums.get(i), dp);
+            if(pick != -1) pick += 1;
+        }
+
+       
+
+        return dp[i][target] = Math.max(pick,skip);
+    }
+
+
+    public int lengthOfLongestSubsequence(List<Integer> nums, int target) {
+        //i -> 0 to n-1 | target -> 0 to target
+        int[][] dp = new int[nums.size()][target+1];
+        for(int i=0; i<dp.length; i++){
+            for(int j=0; j<dp[0].length; j++){
+                dp[i][j] = -2;
+            }
+        }
+
+        int ans =  length(0,nums,target,dp);
+
+        return ans;
+    }
+}
+
