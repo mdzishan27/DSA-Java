@@ -3,6 +3,105 @@ Problem: 583. Delete Operation for Two Strings
 Difficulty: Medium
 
 Intuition:
+- We need to make both strings equal using the minimum number of deletions.
+- Instead of directly trying all deletion possibilities, we can use the Longest Common Subsequence (LCS).
+- The LCS represents the characters that can be retained in both strings without changing their relative order.
+- All characters outside the LCS must be deleted.
+
+Approach:
+1. Calculate the LCS of both strings using the recursive LCS approach with memoization.
+
+2. Find the number of characters to delete from the first string:
+   - word1.length() - LCS.
+
+3. Find the number of characters to delete from the second string:
+   - word2.length() - LCS.
+
+4. Add both deletion counts to get the minimum total deletions.
+
+5. Return the result using the formula:
+   - Minimum Deletions = m + n - 2 * LCS.
+
+Why This Approach?
+- The common subsequence can be retained in both strings.
+- Characters not included in the LCS must be deleted.
+- Using LCS avoids exploring every possible deletion sequence directly.
+
+Key Idea:
+- LCS = Maximum number of characters that can remain common.
+- Deletions from word1 = m - LCS.
+- Deletions from word2 = n - LCS.
+
+Formula:
+Minimum Deletions = m + n - 2 * LCS.
+
+Time Complexity:
+- O(m * n) for calculating LCS using memoization.
+- O(1) for calculating the final answer.
+
+Space Complexity:
+- O(m * n) for the DP array.
+- O(m + n) for the recursion stack in the worst case.
+*/
+
+class Solution {
+    public int lcs(int i, int j,StringBuilder a, StringBuilder b,int[][] dp){
+       if(i<0 || j<0) return 0;
+
+       if(dp[i][j] != -1) return dp[i][j];
+
+       if(a.charAt(i) == b.charAt(j)) 
+           return 1 + lcs(i-1,j-1,a,b,dp);
+
+        else {
+            return dp[i][j] = Math.max(lcs(i,j-1,a,b,dp),lcs(i-1,j,a,b,dp));
+        }
+    }
+
+    public int longestCommonSubsequence(String text1, String text2) {
+
+        StringBuilder a = new StringBuilder(text1);
+        StringBuilder b = new StringBuilder(text2);
+
+        int m = a.length();
+        int n = b.length();
+
+        //i -> m-1 to 0 | j -> n-1 to 0
+        int[][] dp = new int[m][n];
+        for(int i=0; i<dp.length; i++){
+            for(int j=0; j<dp[0].length; j++){
+                dp[i][j] = -1;
+            }
+        }
+
+       return lcs(m-1,n-1,a,b,dp);        
+    }
+    
+    public int minDistance(String word1, String word2) {
+      
+       int lcs = longestCommonSubsequence(word1,word2);
+
+       return word1.length() + word2.length() - 2 * lcs;
+        
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+/*
+Problem: 583. Delete Operation for Two Strings
+Difficulty: Medium
+
+Intuition:
 - We need to make both strings equal by deleting the minimum number of characters.
 - We compare characters from the end of both strings using two pointers.
 - If characters match, no deletion is required.
@@ -176,3 +275,6 @@ class Solution {
         
     }
 }
+
+
+
