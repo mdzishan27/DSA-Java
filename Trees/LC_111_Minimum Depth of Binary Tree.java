@@ -77,3 +77,69 @@ class Solution {
         return -1;
     }
 }
+
+
+/*
+Problem: 111. Minimum Depth of Binary Tree
+Difficulty: Easy
+
+Intuition:
+- Minimum depth is the number of nodes along the shortest path from the root to the nearest leaf node.
+- We use DFS (Recursion) to calculate the minimum depth of the left and right subtrees.
+- A leaf node must have both left and right children as null.
+
+Approach:
+1. Base Case:
+   - If root == null, return 0 because there is no node.
+
+2. If the Left Child Is Null:
+   - We cannot consider the left subtree because it does not exist.
+   - We must follow the right subtree.
+   - Return 1 + minDepth(root.right).
+
+3. If the Right Child Is Null:
+   - We must follow the left subtree.
+   - Return 1 + minDepth(root.left).
+
+4. If Both Children Exist:
+   - Recursively calculate the minimum depth of both subtrees.
+   - Take the smaller depth using Math.min().
+   - Add 1 for the current root node.
+
+Why DFS (Recursion)?
+- Each recursive call calculates the minimum depth of a subtree.
+- We combine the results of the left and right subtrees to find the minimum depth of the current tree.
+- We handle null children separately to ensure that the path always reaches a leaf node.
+
+Key Idea:
+- If one child is null, follow the other child.
+- If both children exist, choose the smaller subtree depth.
+- Add 1 for the current node.
+
+Time Complexity:
+- O(N), where N is the total number of nodes.
+- Each node is visited at most once.
+
+Space Complexity:
+- O(H), where H is the height of the tree.
+- This space is used by the recursion call stack.
+*/
+
+class Solution {
+    public int minDepth(TreeNode root) {
+        if (root == null)
+            return 0;
+
+        if(root.left == null && root.right == null) return 1;
+
+    
+           int left = minDepth(root.left);
+           int right = minDepth(root.right);
+        
+
+           if(root.left == null) return 1 + right;
+           if(root.right == null) return 1 + left;
+
+           return 1 + Math.min(left, right);
+    }
+}
