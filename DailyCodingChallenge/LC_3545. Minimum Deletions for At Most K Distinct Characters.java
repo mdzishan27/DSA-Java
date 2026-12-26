@@ -84,3 +84,109 @@ class Solution {
         return minDeletion;
     }
 }
+
+
+
+/*
+ * Problem: 3545. Minimum Deletions for At Most K Distinct Characters
+ * Difficulty: Easy
+ *
+ * Intuition:
+ * We need to reduce the number of distinct characters to at most k
+ * with the minimum number of deletions.
+ *
+ * To minimize deletions, we should keep the characters that occur
+ * most frequently and delete the characters that occur least frequently.
+ *
+ * Approach:
+ *
+ * 1. Create a Frequency Array:
+ *    - Since the string contains only lowercase English letters,
+ *      create an integer array of size 26.
+ *    - Use s.charAt(i) - 'a' to convert each character into
+ *      an index from 0 to 25.
+ *    - Increase the frequency at that index.
+ *
+ * 2. Sort the Frequency Array:
+ *    - Sort the array using Arrays.sort().
+ *    - This arranges frequencies in ascending order.
+ *    - Zero values appear first, followed by positive frequencies
+ *      from smallest to largest.
+ *
+ * 3. Count Distinct Characters:
+ *    - Traverse the frequency array.
+ *    - Every frequency greater than zero represents a distinct character.
+ *    - Count these values to get the total number of distinct characters.
+ *
+ * 4. Calculate Characters to Remove:
+ *    - We can keep at most k distinct characters.
+ *    - Therefore, the number of characters that must be removed is:
+ *
+ *          remove = distinct - k
+ *
+ * 5. Calculate Minimum Deletions:
+ *    - Traverse the sorted frequency array.
+ *    - Skip zero frequencies because they represent characters
+ *      that are not present in the string.
+ *    - Add the smallest positive frequencies to deletions.
+ *    - Decrease remove after deleting each distinct character.
+ *    - Stop when remove becomes zero.
+ *
+ * 6. Return the Result:
+ *    - Return the total number of deletions required.
+ *    - If distinct characters are already at most k,
+ *      no deletions are needed.
+ *
+ * Why Frequency Array and Sorting?
+ * - A frequency array is efficient because only 26 lowercase
+ *   English letters are possible.
+ * - Sorting helps identify the least frequent characters.
+ * - Removing the least frequent characters minimizes deletions.
+ *
+ * Key Idea:
+ * Keep the k most frequent distinct characters and delete all
+ * occurrences of the remaining least frequent characters.
+ *
+ * Time Complexity:
+ * - Frequency counting: O(n)
+ * - Sorting: O(26 log 26)
+ * - Counting distinct characters: O(26)
+ * - Calculating deletions: O(26)
+ * - Overall: O(n + 26 log 26), effectively O(n).
+ *
+ * Space Complexity:
+ * - O(26) for the frequency array, effectively O(1).
+ */
+class Solution {
+    public int minDeletion(String s, int k) {
+
+        int[] freq = new int[26];
+
+        for(int i=0 ; i<s.length(); i++){
+            freq[s.charAt(i) - 'a']++;
+            
+        }
+
+        Arrays.sort(freq);
+
+        int distinct = 0;
+        for(int f : freq){
+            if(f > 0) distinct++;
+        }
+
+        int remove = distinct - k;
+        int deletions = 0;
+
+        for(int f : freq){
+            if(remove <= 0) break;
+
+            if(f>0) {
+                deletions += f;
+                remove--;
+            }
+        }
+        
+
+        return deletions;
+    }
+}
